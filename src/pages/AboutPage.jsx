@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import Footer from '../components/Footer'
 import DeeperDive from '../components/DeeperDive'
+import { useT } from '../i18n'
 
 const sectionStyle = {
   background: 'var(--bg-surface)',
@@ -24,6 +25,7 @@ const bodyStyle = {
 }
 
 export default function AboutPage() {
+  const t = useT('about')
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: '0 24px' }}>
       {/* Hero */}
@@ -40,7 +42,7 @@ export default function AboutPage() {
           marginBottom: 12,
           letterSpacing: -0.5,
         }}>
-          About{' '}
+          {t.titleStart}{' '}
           howaiworks<span style={{ color: 'var(--brand)' }}>.io</span>
         </h1>
         <p style={{
@@ -50,7 +52,7 @@ export default function AboutPage() {
           margin: '0 auto',
           lineHeight: 1.5,
         }}>
-          Making AI education visceral and interactive.
+          {t.subtitle}
         </p>
       </motion.div>
 
@@ -61,10 +63,10 @@ export default function AboutPage() {
         transition={{ duration: 0.4, delay: 0.1 }}
         style={sectionStyle}
       >
-        <div style={headingStyle}>The Story</div>
+        <div style={headingStyle}>{t.storyTitle}</div>
         <div style={bodyStyle}>
           <p style={{ marginBottom: 12 }}>
-            howaiworks.io started with a simple observation:
+            {t.storyIntro}
           </p>
           <div style={{
             padding: '12px 16px',
@@ -75,19 +77,14 @@ export default function AboutPage() {
             fontStyle: 'italic',
             color: 'var(--text-primary)',
           }}>
-            "Most people use AI every day — almost nobody knows what's actually
-            happening inside."
+            {t.quote}
           </div>
           <p style={{ marginBottom: 12 }}>
-            Reading about it doesn't fix that. Slides and lectures don't either.
-            Experiencing it does.
+            {t.storyMiddle}
           </p>
           <p>
-            <strong style={{ color: 'var(--brand)' }}>howaiworks.io</strong> is
-            built on that idea. Instead of reading about tokenization, embeddings, and
-            inference — you experience them. Type text and watch it become tokens.
-            See words organize by meaning. Race cloud vs. local inference. No slides,
-            no lectures. Just the machine, made visible.
+            <strong style={{ color: 'var(--brand)' }}>howaiworks.io</strong>{' '}
+            {t.storyEnd}
           </p>
         </div>
       </motion.div>

@@ -1,4 +1,7 @@
+import { useT } from '../i18n'
+
 export default function Footer() {
+  const t = useT('common').footer
   const linkStyle = {
     color: 'var(--brand)',
     textDecoration: 'none',
@@ -25,12 +28,12 @@ export default function Footer() {
         </a>
         <span>·</span>
         <a href="https://matthewferoz.com" target="_blank" rel="noopener noreferrer" style={linkStyle}>
-          Built by Matt Feroz
+          {t.builtBy}
         </a>
       </div>
 
       <div style={{ fontSize: 12 }}>
-        This project is open source — built to make AI education accessible to everyone.
+        {t.note}
       </div>
     </footer>
   )

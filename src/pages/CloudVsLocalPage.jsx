@@ -8,8 +8,10 @@ import Footer from '../components/Footer'
 import DeeperDive from '../components/DeeperDive'
 import FunnelCTA from '../components/FunnelCTA'
 import { markLessonComplete } from '../components/Navbar'
+import { useT } from '../i18n'
 
 export default function CloudVsLocalPage({ webllm }) {
+  const t = useT('run')
   const [ollamaConnected, setOllamaConnected] = useState(false)
   const [allTradeoffsExplored, setAllTradeoffsExplored] = useState(false)
 
@@ -40,8 +42,8 @@ export default function CloudVsLocalPage({ webllm }) {
           marginBottom: 12,
           letterSpacing: -0.5,
         }}>
-          The same AI.{' '}
-          <span style={{ color: 'var(--brand)' }}>Two very different machines.</span>
+          {t.titleStart}{' '}
+          <span style={{ color: 'var(--brand)' }}>{t.titleAccent}</span>
         </h1>
         <p style={{
           fontSize: 17,
@@ -51,8 +53,7 @@ export default function CloudVsLocalPage({ webllm }) {
           margin: '0 auto',
           lineHeight: 1.5,
         }}>
-          <span style={{ color: '#6ec0e8' }}>Cloud</span>: a GPU cluster in a data center.{' '}
-          <span style={{ color: 'var(--brand)' }}>Local</span>: your own computer. Watch them race.
+          {t.subtitle}
         </p>
       </motion.div>
 
@@ -109,179 +110,7 @@ export default function CloudVsLocalPage({ webllm }) {
         visible={true}
         delay={0.55}
         onOpen={() => markLessonComplete('lesson-complete-run')}
-        sections={[
-          {
-            label: 'The Concept',
-            color: 'var(--brand)',
-            defaultOpen: true,
-            content: (
-              <div>
-                <p style={{ marginBottom: 16 }}>
-                  <strong style={{ color: 'var(--brand)', fontSize: 15 }}>The inference pipeline</strong>
-                </p>
-                <p style={{ marginBottom: 12 }}>
-                  When you send a prompt to an AI model, here's what happens in the GPU:
-                </p>
-                <div style={{ display: 'grid', gap: 10, marginBottom: 20 }}>
-                  <InferenceStep step={1} title="Tokenize">
-                    Your text is split into tokens (you saw this on Page 1). This happens on the CPU — fast, no GPU needed.
-                  </InferenceStep>
-                  <InferenceStep step={2} title="Embed">
-                    Token IDs are converted to embedding vectors (Page 2). The embedding table lives in GPU memory.
-                  </InferenceStep>
-                  <InferenceStep step={3} title="Forward pass">
-                    Embeddings flow through dozens of transformer layers. Each layer has attention heads and feed-forward
-                    networks — billions of matrix multiplications. This is where the GPU earns its paycheck.
-                  </InferenceStep>
-                  <InferenceStep step={4} title="Sample next token">
-                    The model outputs a probability distribution over all ~100K tokens. We sample from it to pick the next token.
-                    Then repeat from step 2 with the new token appended.
-                  </InferenceStep>
-                </div>
-
-                <p style={{ marginBottom: 16 }}>
-                  <strong style={{ color: 'var(--brand)', fontSize: 15 }}>GPU memory is the bottleneck</strong>
-                </p>
-                <p style={{ marginBottom: 12 }}>
-                  A model's parameters must all fit in GPU VRAM. At FP16 (2 bytes per parameter):
-                </p>
-                <div style={{
-                  padding: '12px 16px',
-                  background: 'rgba(248, 95, 0,0.06)',
-                  border: '1px solid rgba(248, 95, 0,0.25)',
-                  borderRadius: 8,
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 13,
-                  marginBottom: 12,
-                }}>
-                  <div>0.5B params × 2 bytes = <strong style={{ color: 'var(--brand)' }}>1 GB</strong> (runs on a Chromebook)</div>
-                  <div>8B params × 2 bytes = <strong style={{ color: '#6ec0e8' }}>16 GB</strong> (needs a gaming GPU)</div>
-                  <div>70B params × 2 bytes = <strong style={{ color: '#e8956e' }}>140 GB</strong> (needs 2× A100 80GB)</div>
-                </div>
-                <p>
-                  <strong style={{ color: 'var(--text-primary)' }}>Quantization</strong> reduces this: 4-bit quantization
-                  means each parameter uses 0.5 bytes instead of 2. A 70B model drops from 140GB to ~35GB — fitting
-                  on a single A100 or a high-end consumer GPU. The tradeoff: slight accuracy loss.
-                </p>
-              </div>
-            ),
-          },
-          {
-            label: 'The Code',
-            color: '#6ec0e8',
-            defaultOpen: false,
-            content: (
-              <pre style={{
-                background: 'var(--bg-deep)',
-                border: '1px solid var(--border)',
-                borderRadius: 8,
-                padding: '16px',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 12,
-                lineHeight: 1.6,
-                overflowX: 'auto',
-                whiteSpace: 'pre',
-                color: 'var(--text-secondary)',
-              }}>
-{`# Cloud inference (any OpenAI-compatible API)
-import openai
-
-client = openai.OpenAI(
-    api_key="sk-your-key-here"
-)
-
-response = client.chat.completions.create(
-    model="gpt-4o-mini",
-    messages=[{"role": "user", "content": "What is AI?"}],
-    stream=True
-)
-
-for chunk in response:
-    token = chunk.choices[0].delta.content
-    if token:
-        print(token, end="", flush=True)
-
-# ── Same interface, different infrastructure ──────
-# Local inference (Ollama — runs on your machine)
-client = openai.OpenAI(
-    base_url="http://localhost:11434/v1",
-    api_key="ollama"  # Ollama doesn't need a real key
-)
-
-response = client.chat.completions.create(
-    model="qwen2.5:0.5b",
-    messages=[{"role": "user", "content": "What is AI?"}],
-    stream=True
-)
-
-for chunk in response:
-    token = chunk.choices[0].delta.content
-    if token:
-        print(token, end="", flush=True)`}
-              </pre>
-            ),
-          },
-          {
-            label: 'Challenge',
-            color: '#e8d06e',
-            defaultOpen: false,
-            content: (
-              <div>
-                <p style={{ marginBottom: 10 }}>
-                  <strong style={{ color: 'var(--text-primary)' }}>Think about it:</strong>
-                </p>
-                <p style={{ marginBottom: 8, paddingLeft: 16 }}>
-                  <strong style={{ color: '#e8d06e' }}>1.</strong> If an A100 has 80GB VRAM and each FP16
-                  parameter is 2 bytes, what's the largest model it can hold? What about at 4-bit quantization?
-                </p>
-                <p style={{ marginBottom: 8, paddingLeft: 16 }}>
-                  <strong style={{ color: '#e8d06e' }}>2.</strong> Some workstations now ship with 128GB of
-                  unified memory shared between CPU and GPU. How does this change what models can run locally?
-                </p>
-                <p style={{ paddingLeft: 16 }}>
-                  <strong style={{ color: '#e8d06e' }}>3.</strong> Why does cloud have higher time-to-first-token
-                  but faster tokens-per-second? What would change if you were on the same network as the GPU cluster?
-                </p>
-              </div>
-            ),
-          },
-          {
-            label: 'Real World',
-            color: '#e87a96',
-            defaultOpen: false,
-            content: (
-              <div>
-                <p style={{ marginBottom: 14 }}>
-                  The cloud vs. local choice isn't just technical — it shapes entire industries.
-                </p>
-                <div style={{ display: 'grid', gap: 10 }}>
-                  <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, borderLeft: '3px solid #e87a96' }}>
-                    <strong style={{ color: '#e87a96' }}>Healthcare (local wins)</strong>
-                    <div style={{ marginTop: 4, fontSize: 13 }}>
-                      Hospitals use local AI to analyze patient records. HIPAA requires data stays on-premises.
-                      A patient's medical history should never traverse the internet to reach a cloud GPU.
-                    </div>
-                  </div>
-                  <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, borderLeft: '3px solid #6ec0e8' }}>
-                    <strong style={{ color: '#6ec0e8' }}>Startups (cloud wins)</strong>
-                    <div style={{ marginTop: 4, fontSize: 13 }}>
-                      A startup serving 1M users can't buy 100 A100s on day one. Cloud lets them scale
-                      GPU usage up and down with demand — paying only for what they use.
-                    </div>
-                  </div>
-                  <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, borderLeft: '3px solid var(--brand)' }}>
-                    <strong style={{ color: 'var(--brand)' }}>On-device AI (bridging the gap)</strong>
-                    <div style={{ marginTop: 4, fontSize: 13 }}>
-                      Phones and laptops now ship with neural processors and unified memory built for local
-                      models, and AI workstations can run 100B+ parameter models at your desk. The hardware
-                      is steadily collapsing the trade-off between capability and privacy.
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ),
-          },
-        ]}
+        sections={t.depthSections}
       />
 
       {/* Divider */}
@@ -309,6 +138,7 @@ for chunk in response:
 }
 
 function CopyableCommand({ command }) {
+  const t = useT('run')
   const [copied, setCopied] = useState(false)
   const [hovered, setHovered] = useState(false)
   const handleCopy = () => {
@@ -364,7 +194,7 @@ function CopyableCommand({ command }) {
           fontSize: 10,
           color: 'var(--brand)',
         }}>
-          Copied!
+          {t.card.copied}
         </span>
       )}
     </div>
@@ -372,6 +202,7 @@ function CopyableCommand({ command }) {
 }
 
 function OllamaLocalCard({ connected, webllm }) {
+  const t = useT('run')
 
   return (
     <div style={{
@@ -396,15 +227,15 @@ function OllamaLocalCard({ connected, webllm }) {
               color: 'var(--text-primary)',
               marginBottom: 2,
             }}>
-              Run locally with Ollama
+              {t.card.title}
             </div>
             <div style={{
               fontSize: 13,
               color: 'var(--text-secondary)',
             }}>
               {connected
-                ? 'Ollama is running — local inference active'
-                : 'Run AI on your own machine, no internet needed'}
+                ? t.card.subtitleConnected
+                : t.card.subtitle}
             </div>
           </div>
           {connected && (
@@ -422,7 +253,7 @@ function OllamaLocalCard({ connected, webllm }) {
               flexShrink: 0,
             }}>
               <span style={{ fontSize: 8 }}>●</span>
-              Connected
+              {t.card.connected}
             </div>
           )}
         </div>
@@ -438,10 +269,7 @@ function OllamaLocalCard({ connected, webllm }) {
           lineHeight: 1.6,
           color: 'var(--text-secondary)',
         }}>
-          <strong style={{ color: 'var(--brand)' }}>Local inference</strong> runs the AI model directly
-          on your computer — no internet, no API key, no data leaving your machine. The tradeoff: your hardware
-          limits which models you can run. The 0.5B-parameter model here fits in ~1GB of RAM but is far smaller
-          than cloud-scale models.
+          {t.card.intro}
         </div>
 
         {/* Quick-start commands */}
@@ -456,7 +284,7 @@ function OllamaLocalCard({ connected, webllm }) {
               color: 'var(--text-dim)',
               marginBottom: 8,
             }}>
-              Quick start
+              {t.card.quickStart}
             </div>
             <CopyableCommand command="ollama pull qwen2.5:0.5b" />
             <CopyableCommand command="ollama run qwen2.5:0.5b" />
@@ -489,7 +317,7 @@ function OllamaLocalCard({ connected, webllm }) {
                   e.currentTarget.style.boxShadow = 'none'
                 }}
               >
-                Get Ollama
+                {t.card.getOllama}
                 <span style={{ fontSize: 12 }}>↗</span>
               </a>
               {webllm && (
@@ -514,10 +342,10 @@ function OllamaLocalCard({ connected, webllm }) {
                   }}
                 >
                   {webllm.isReady
-                    ? 'WebGPU model loaded'
+                    ? t.card.webgpuLoaded
                     : webllm.status === 'loading'
-                    ? 'Loading WebGPU model...'
-                    : "Can't install? Try WebGPU"}
+                    ? t.card.webgpuLoading
+                    : t.card.webgpuTry}
                 </button>
               )}
             </div>
@@ -529,6 +357,7 @@ function OllamaLocalCard({ connected, webllm }) {
 }
 
 function WebLLMProgressBar({ progress }) {
+  const t = useT('run')
   const pct = Math.round((progress.progress || 0) * 100)
   return (
     <motion.div
@@ -557,7 +386,7 @@ function WebLLMProgressBar({ progress }) {
             color: 'var(--brand)',
             fontWeight: 600,
           }}>
-            Loading AI in your browser...
+            {t.progress.loading}
           </span>
           <span style={{
             fontFamily: 'var(--font-mono)',
@@ -593,46 +422,9 @@ function WebLLMProgressBar({ progress }) {
           overflow: 'hidden',
           textOverflow: 'ellipsis',
         }}>
-          {progress.text || 'Preparing WebGPU...'}
+          {progress.text || t.progress.preparing}
         </div>
       </div>
     </motion.div>
-  )
-}
-
-function InferenceStep({ step, title, children }) {
-  return (
-    <div style={{
-      display: 'flex',
-      gap: 14,
-      padding: '12px 16px',
-      background: 'rgba(255,255,255,0.02)',
-      border: '1px solid var(--border)',
-      borderRadius: 8,
-    }}>
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: 28,
-        height: 28,
-        borderRadius: '50%',
-        background: 'var(--brand-dim)',
-        color: 'var(--brand)',
-        fontFamily: 'var(--font-mono)',
-        fontSize: 13,
-        fontWeight: 700,
-        flexShrink: 0,
-        marginTop: 2,
-      }}>
-        {step}
-      </div>
-      <div style={{ flex: 1 }}>
-        <strong style={{ color: 'var(--text-primary)', fontSize: 14 }}>{title}</strong>
-        <div style={{ marginTop: 4, fontSize: 13, lineHeight: 1.6 }}>
-          {children}
-        </div>
-      </div>
-    </div>
   )
 }

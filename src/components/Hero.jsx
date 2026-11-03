@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
+import { useT } from '../i18n'
 
 export default function Hero() {
+  const t = useT('tokenizer').hero
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -18,7 +20,7 @@ export default function Hero() {
         marginBottom: 12,
         letterSpacing: -0.5,
       }}>
-        AI doesn't read words. It reads <span style={{ color: 'var(--brand)' }}>numbers.</span>
+        {t.titleStart} <span style={{ color: 'var(--brand)' }}>{t.titleAccent}</span>
       </h1>
 
       <p style={{
@@ -29,8 +31,7 @@ export default function Hero() {
         margin: '0 auto',
         lineHeight: 1.5,
       }}>
-        Before AI can do anything with your text, it has to break it into smaller pieces called tokens.
-        Type below and see exactly how.
+        {t.subtitle}
       </p>
     </motion.div>
   )

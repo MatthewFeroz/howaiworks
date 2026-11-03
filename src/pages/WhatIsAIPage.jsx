@@ -7,6 +7,7 @@ import Footer from '../components/Footer'
 import DeeperDive from '../components/DeeperDive'
 import FunnelCTA from '../components/FunnelCTA'
 import { markLessonComplete } from '../components/Navbar'
+import { useT } from '../i18n'
 
 // ─── Era card wrapper ───────────────────────────────────────────────────
 function EraCard({ yearRange, title, explanation, children, index, paper }) {
@@ -116,6 +117,7 @@ function EraCard({ yearRange, title, explanation, children, index, paper }) {
 
 // ─── Era 1: Animated flowchart ──────────────────────────────────────────
 function FlowchartAnimation() {
+  const t = useT('whatIsAI')
   const [step, setStep] = useState(-1)
 
   useEffect(() => {
@@ -160,19 +162,19 @@ function FlowchartAnimation() {
       border: '1px solid var(--border)',
     }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-        <div style={nodeStyle(step >= 0)}>Is it round?</div>
-        <div style={arrowStyle(step >= 1)}>↓ yes</div>
-        <div style={nodeStyle(step >= 1)}>Is it orange?</div>
-        <div style={arrowStyle(step >= 2)}>↓ yes</div>
-        <div style={nodeStyle(step >= 2)}>Does it peel?</div>
-        <div style={arrowStyle(step >= 3)}>↓ yes</div>
+        <div style={nodeStyle(step >= 0)}>{t.flowchart.q1}</div>
+        <div style={arrowStyle(step >= 1)}>↓ {t.flowchart.yes}</div>
+        <div style={nodeStyle(step >= 1)}>{t.flowchart.q2}</div>
+        <div style={arrowStyle(step >= 2)}>↓ {t.flowchart.yes}</div>
+        <div style={nodeStyle(step >= 2)}>{t.flowchart.q3}</div>
+        <div style={arrowStyle(step >= 3)}>↓ {t.flowchart.yes}</div>
         <div style={{
           ...nodeStyle(step >= 4),
           background: step >= 4 ? 'var(--brand)' : 'var(--bg-elevated)',
           color: step >= 4 ? '#0a0a0b' : 'var(--text-secondary)',
           fontWeight: step >= 4 ? 700 : 500,
         }}>
-          It's an orange!
+          {t.flowchart.answer}
         </div>
       </div>
     </div>
@@ -181,6 +183,7 @@ function FlowchartAnimation() {
 
 // ─── Era 2: Animated scatter plot ───────────────────────────────────────
 function ScatterPlotAnimation() {
+  const t = useT('whatIsAI')
   // 0=empty, 1=dots appear (scattered/mixed), 2=classify (move + color), 3=dividing line
   const [phase, setPhase] = useState(0)
 
@@ -239,9 +242,9 @@ function ScatterPlotAnimation() {
         transition: 'opacity 0.3s ease',
         opacity: phase >= 1 ? 1 : 0,
       }}>
-        {phase === 1 && 'collecting emails...'}
-        {phase === 2 && 'classifying...'}
-        {phase >= 3 && 'pattern found!'}
+        {phase === 1 && t.scatter.collecting}
+        {phase === 2 && t.scatter.classifying}
+        {phase >= 3 && t.scatter.found}
       </div>
       <svg viewBox="0 0 100 80" style={{ width: '100%', height: 'auto' }}>
         {allDots.map((d, i) => {
@@ -277,11 +280,11 @@ function ScatterPlotAnimation() {
         {/* Labels */}
         <text x={20} y={75} fill="#e05252" fontSize={7} textAnchor="middle"
           opacity={phase >= 3 ? 0.7 : 0} style={{ transition: 'opacity 0.4s ease 0.3s', fontFamily: 'var(--font-mono)' }}>
-          spam
+          {t.scatter.spam}
         </text>
         <text x={75} y={75} fill="var(--brand)" fontSize={7} textAnchor="middle"
           opacity={phase >= 3 ? 0.7 : 0} style={{ transition: 'opacity 0.4s ease 0.3s', fontFamily: 'var(--font-mono)' }}>
-          not spam
+          {t.scatter.notSpam}
         </text>
       </svg>
     </div>
@@ -290,6 +293,7 @@ function ScatterPlotAnimation() {
 
 // ─── Era 3: Animated neural net layers ──────────────────────────────────
 function NeuralNetAnimation() {
+  const t = useT('whatIsAI')
   const [activeLayer, setActiveLayer] = useState(-1)
 
   useEffect(() => {
@@ -305,11 +309,11 @@ function NeuralNetAnimation() {
   }, [])
 
   const layers = [
-    { nodes: 4, label: 'input' },
+    { nodes: 4, label: t.network.input },
     { nodes: 5, label: '' },
     { nodes: 5, label: '' },
     { nodes: 3, label: '' },
-    { nodes: 2, label: 'output' },
+    { nodes: 2, label: t.network.output },
   ]
 
   const layerX = (i) => 15 + i * 18
@@ -361,9 +365,9 @@ function NeuralNetAnimation() {
         )}
         {/* Labels */}
         <text x={layerX(0)} y={78} fill="var(--text-dim)" fontSize={5.5} textAnchor="middle"
-          style={{ fontFamily: 'var(--font-mono)' }}>input</text>
+          style={{ fontFamily: 'var(--font-mono)' }}>{t.network.input}</text>
         <text x={layerX(4)} y={78} fill="var(--text-dim)" fontSize={5.5} textAnchor="middle"
-          style={{ fontFamily: 'var(--font-mono)' }}>output</text>
+          style={{ fontFamily: 'var(--font-mono)' }}>{t.network.output}</text>
       </svg>
     </div>
   )
@@ -371,9 +375,10 @@ function NeuralNetAnimation() {
 
 // ─── Era 4: Next-word prediction ────────────────────────────────────────
 function NextWordAnimation() {
+  const t = useT('whatIsAI')
   const [wordIndex, setWordIndex] = useState(-1)
-  const words = ['The', 'cat', 'sat', 'on', 'the']
-  const prediction = 'mat'
+  const words = t.nextWord.words
+  const prediction = t.nextWord.prediction
 
   useEffect(() => {
     let i = 0
@@ -456,7 +461,7 @@ function NextWordAnimation() {
           fontSize: 11,
           fontWeight: 600,
         }}>
-          85% probability
+          {t.nextWord.probability}
         </span>
       </div>
     </div>
@@ -464,28 +469,15 @@ function NextWordAnimation() {
 }
 
 // ─── Main page ──────────────────────────────────────────────────────────
+// Labels and explanations come from the locale files (whatIsAI.nudges).
 const NUDGE_ITEMS = [
-  {
-    key: 'images',
-    icon: '🖼',
-    label: 'What about images?',
-    insight: 'Same idea, different data. AI sees an image as a grid of numbers — the brightness and color of each pixel. It finds patterns in those numbers the same way it finds patterns in text. Edges → shapes → objects → scenes. Everything is numbers in, patterns out.',
-  },
-  {
-    key: 'thinking',
-    icon: '🧠',
-    label: 'Is AI really thinking?',
-    insight: "This is the \"Chinese Room\" question. Imagine someone in a room who doesn't speak Chinese, but has a giant rulebook. They receive Chinese characters, look up the right response, and slide it back under the door. From outside, it looks like they speak Chinese. AI is similar — it matches patterns brilliantly, but whether that counts as \"understanding\" is still debated.",
-  },
-  {
-    key: 'learning',
-    icon: '🔄',
-    label: 'How does it learn?',
-    insight: 'The training loop: See a sentence → predict the next word → check if you were right → adjust your weights slightly → repeat. Do this billions of times across terabytes of text, and the model slowly learns grammar, facts, reasoning patterns, and more. Each tiny adjustment makes it a little bit better.',
-  },
+  { key: 'images', icon: '🖼' },
+  { key: 'thinking', icon: '🧠' },
+  { key: 'learning', icon: '🔄' },
 ]
 
 export default function WhatIsAIPage() {
+  const t = useT('whatIsAI')
   const [activeNudge, setActiveNudge] = useState(null)
   const [exploredNudges, setExploredNudges] = useState(() => new Set())
 
@@ -528,8 +520,8 @@ export default function WhatIsAIPage() {
           marginBottom: 12,
           letterSpacing: -0.5,
         }}>
-          What is{' '}
-          <span style={{ color: 'var(--brand)' }}>AI?</span>
+          {t.titleStart}{' '}
+          <span style={{ color: 'var(--brand)' }}>{t.titleAccent}</span>
         </h1>
         <p style={{
           fontSize: 17,
@@ -539,18 +531,16 @@ export default function WhatIsAIPage() {
           margin: '0 auto',
           lineHeight: 1.6,
         }}>
-          From hand-written rules to machines that write poetry.
+          {t.subtitle1}
           <br />
-          Four eras in four minutes.
+          {t.subtitle2}
         </p>
       </motion.div>
 
       {/* Era 1: Rules */}
       <EraCard
         index={0}
-        yearRange="1950s – 1980s"
-        title="Humans wrote the rules"
-        explanation="Early AI was just if/then logic. Programmers told the computer exactly what to do for every situation."
+        {...t.eras[0]}
         paper={{ title: 'Computing Machinery and Intelligence', year: 1950, url: 'https://doi.org/10.1093/mind/LIX.236.433' }}
       >
         <FlowchartAnimation />
@@ -559,9 +549,7 @@ export default function WhatIsAIPage() {
       {/* Era 2: Learning from Data */}
       <EraCard
         index={1}
-        yearRange="1990s – 2000s"
-        title="Machines found the patterns"
-        explanation="Instead of writing rules, we gave computers thousands of examples and let them figure out the patterns themselves."
+        {...t.eras[1]}
         paper={{ title: 'A Training Algorithm for Optimal Margin Classifiers', year: 1992, url: 'https://doi.org/10.1145/130385.130401' }}
       >
         <ScatterPlotAnimation />
@@ -570,9 +558,7 @@ export default function WhatIsAIPage() {
       {/* Era 3: Deep Learning */}
       <EraCard
         index={2}
-        yearRange="2010s"
-        title="Layers of understanding"
-        explanation="Stack many pattern-finders in layers. The first layer sees edges, the next sees shapes, the next sees faces. This is how AI learned to see, hear, and speak."
+        {...t.eras[2]}
         paper={{ title: 'ImageNet Classification with Deep Convolutional Neural Networks', year: 2012, url: 'https://doi.org/10.1145/3065386' }}
       >
         <NeuralNetAnimation />
@@ -581,9 +567,7 @@ export default function WhatIsAIPage() {
       {/* Era 4: Language Models */}
       <EraCard
         index={3}
-        yearRange="2020s"
-        title="Predicting the next word"
-        explanation="Train on billions of sentences from the internet. Learn which word comes next, over and over. That's ChatGPT — the world's best autocomplete."
+        {...t.eras[3]}
         paper={{ title: 'Attention Is All You Need', year: 2017, url: 'https://doi.org/10.48550/arXiv.1706.03762' }}
       >
         <NextWordAnimation />
@@ -611,8 +595,7 @@ export default function WhatIsAIPage() {
           maxWidth: 460,
           margin: '0 auto 24px',
         }}>
-          Today's AI reads text as numbers, finds patterns in those numbers, and predicts what comes next.
-          But before any of that — it needs to <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>break your words into pieces</span> it can understand.
+          {t.bridge.before}<span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{t.bridge.highlight}</span>{t.bridge.after}
         </p>
         <Link
           to="/tokenize"
@@ -640,7 +623,7 @@ export default function WhatIsAIPage() {
             e.currentTarget.style.boxShadow = '0 0 20px rgba(248, 95, 0, 0.3)'
           }}
         >
-          See how AI reads text
+          {t.bridge.cta}
           <span style={{ fontSize: 18 }}>→</span>
         </Link>
       </motion.div>
@@ -660,7 +643,7 @@ export default function WhatIsAIPage() {
           marginBottom: 12,
           textAlign: 'center',
         }}>
-          Dig deeper — explore all three to complete this lesson
+          {t.digDeeper}
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {NUDGE_ITEMS.map((item) => (
@@ -670,9 +653,9 @@ export default function WhatIsAIPage() {
               explored={exploredNudges.has(item.key)}
               active={activeNudge === item.key}
               onClick={() => handleNudge(item.key)}
-              insightContent={item.insight}
+              insightContent={t.nudges[item.key].insight}
             >
-              {item.label}
+              {t.nudges[item.key].label}
             </Nudge>
           ))}
         </div>

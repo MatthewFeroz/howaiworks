@@ -8,6 +8,7 @@ import Footer from '../components/Footer'
 import DeeperDive from '../components/DeeperDive'
 import FunnelCTA from '../components/FunnelCTA'
 import { markLessonComplete } from '../components/Navbar'
+import { useT } from '../i18n'
 
 // ─── Section card wrapper ──────────────────────────────────────────────
 function SectionCard({ badge, title, explanation, children }) {
@@ -96,6 +97,7 @@ const ATTENTION_WEIGHTS = {
 }
 
 function AttentionHeatmap() {
+  const t = useT('attention')
   const [selectedWord, setSelectedWord] = useState(null)
   const [autoPhase, setAutoPhase] = useState(0)
 
@@ -125,7 +127,7 @@ function AttentionHeatmap() {
           fontFamily: 'var(--font-mono)',
         }}
       >
-        {autoPhase < 2 ? 'Watch...' : 'Click any word to see what it pays attention to'}
+        {autoPhase < 2 ? t.heatmap.watch : t.heatmap.click}
       </motion.div>
 
       {/* Sentence with clickable words */}
@@ -214,32 +216,7 @@ function AttentionHeatmap() {
             }}
           >
             <span style={{ fontSize: 14, color: 'var(--text-primary)', lineHeight: 1.6 }}>
-              {selectedWord === 'it' ? (
-                <>
-                  <strong style={{ color: 'var(--brand)' }}>"it"</strong> pays 55% attention to{' '}
-                  <strong style={{ color: 'var(--brand)' }}>"animal"</strong> — the model figured out
-                  that "it" refers to the animal, not the street. No one programmed this rule.
-                </>
-              ) : selectedWord === 'cross' ? (
-                <>
-                  <strong style={{ color: 'var(--brand)' }}>"cross"</strong> attends most to{' '}
-                  <strong style={{ color: 'var(--brand)' }}>"street"</strong> (35%) — it's looking
-                  at what it's crossing.
-                </>
-              ) : selectedWord === 'tired' ? (
-                <>
-                  <strong style={{ color: 'var(--brand)' }}>"tired"</strong> attends to{' '}
-                  <strong style={{ color: 'var(--brand)' }}>"animal"</strong> (25%) and{' '}
-                  <strong style={{ color: 'var(--brand)' }}>"it"</strong> (20%) — connecting
-                  the tiredness back to the subject.
-                </>
-              ) : (
-                <>
-                  <strong style={{ color: 'var(--brand)' }}>"{selectedWord}"</strong> distributes
-                  attention across the sentence. The brightest words are what the model considers most
-                  relevant for understanding this word in context.
-                </>
-              )}
+              {t.heatmap.insight(selectedWord)}
             </span>
           </motion.div>
         )}
@@ -249,39 +226,11 @@ function AttentionHeatmap() {
 }
 
 // ─── Multi-head visualization ──────────────────────────────────────────
-const HEADS = [
-  {
-    name: 'Grammar',
-    color: '#6ec0e8',
-    description: 'Tracks subject-verb agreement and sentence structure',
-    connections: [
-      { from: 'animal', to: 'didn\'t', label: 'subject → verb' },
-      { from: 'it', to: 'was', label: 'subject → verb' },
-      { from: 'The', to: 'animal', label: 'determiner → noun' },
-    ],
-  },
-  {
-    name: 'Coreference',
-    color: '#f85f00',
-    description: 'Resolves what pronouns refer to',
-    connections: [
-      { from: 'it', to: 'animal', label: 'pronoun → referent' },
-      { from: 'tired', to: 'animal', label: 'adjective → subject' },
-    ],
-  },
-  {
-    name: 'Semantics',
-    color: '#e8956e',
-    description: 'Links related meanings across the sentence',
-    connections: [
-      { from: 'cross', to: 'street', label: 'action → object' },
-      { from: 'tired', to: 'didn\'t', label: 'cause → effect' },
-      { from: 'because', to: 'tired', label: 'reason → cause' },
-    ],
-  },
-]
+// Attention heads (names, descriptions, links) live in the language files: attention.heads
 
 function MultiHeadViz() {
+  const t = useT('attention')
+  const HEADS = t.heads
   const [activeHeads, setActiveHeads] = useState(() => new Set())
 
   // Build word → index lookup
@@ -464,7 +413,7 @@ function MultiHeadViz() {
           color: 'var(--text-dim)',
           fontFamily: 'var(--font-mono)',
         }}>
-          Toggle multiple heads to compare
+          {t.toggleHeads}
         </div>
       )}
     </div>
@@ -473,16 +422,11 @@ function MultiHeadViz() {
 
 // ─── Transformer stack visualization ───────────────────────────────────
 function TransformerStack() {
+  const t = useT('attention')
   const [activeLayer, setActiveLayer] = useState(null)
-  const LAYERS = [
-    { name: 'Input Embeddings', desc: 'Convert tokens to vectors (you learned this in Understand)', color: '#6ec0e8' },
-    { name: 'Self-Attention', desc: 'Each word looks at every other word to gather context', color: '#f85f00' },
-    { name: 'Add & Normalize', desc: 'Add the original input back (residual connection) and normalize', color: '#8a8a96' },
-    { name: 'Feed-Forward', desc: 'Two matrix multiplications with an activation — where knowledge is stored', color: '#e8956e' },
-    { name: 'Add & Normalize', desc: 'Another residual connection and normalization', color: '#8a8a96' },
-  ]
+  const LAYERS = t.layers
 
-  const svgW = 380
+  const svgW = 430
   const blockW = 260
   const blockH = 40
   const gap = 8
@@ -608,7 +552,7 @@ function TransformerStack() {
                   fontSize={11}
                   fill="#8a8a96"
                 >
-                  ×N layers
+                  {t.layersLabel}
                 </text>
               </g>
             )
@@ -677,9 +621,11 @@ function TransformerStack() {
 }
 
 // ─── RNN vs Transformer animated visualization ──────────────────────────
-const RNN_WORDS = ['The', 'cat', 'sat', 'on', 'the', 'mat', 'because', 'it', 'was', 'soft']
+// The RNN demo sentence lives in the language files: attention.rnnWords
 
 function RNNvsTransformerInner() {
+  const t = useT('attention')
+  const RNN_WORDS = t.rnnWords
   const [phase, setPhase] = useState(0) // 0=idle, 1=rnn scanning, 2=rnn done, 3=transformer
   const [cursor, setCursor] = useState(-1)
   const timers = useRef([])
@@ -740,7 +686,7 @@ function RNNvsTransformerInner() {
       {/* RNN panel */}
       <div style={{ marginBottom: 16 }}>
         <div style={{ fontSize: 13, color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', marginBottom: 10 }}>
-          Before attention (RNNs):
+          {t.rnn.before}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', minHeight: 36 }}>
           {RNN_WORDS.map((w, i) => {
@@ -783,7 +729,7 @@ function RNNvsTransformerInner() {
               animate={{ opacity: 1, y: 0 }}
               style={{ fontSize: 12, color: '#e87a96', fontFamily: 'var(--font-mono)', marginTop: 8 }}
             >
-              it = ??? (forgot 'cat')
+              {t.rnn.forgot}
             </motion.div>
           )}
         </AnimatePresence>
@@ -794,7 +740,7 @@ function RNNvsTransformerInner() {
       {/* Transformer panel */}
       <div>
         <div style={{ fontSize: 13, color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', marginBottom: 10 }}>
-          With attention (Transformers):
+          {t.rnn.after}
         </div>
         <div style={{ overflowX: 'auto' }}>
           <svg viewBox={`0 0 ${svgWidth} 110`} style={{ width: '100%', maxWidth: svgWidth, display: 'block' }}>
@@ -856,7 +802,7 @@ function RNNvsTransformerInner() {
               transition={{ delay: 0.5 }}
               style={{ fontSize: 12, color: '#f85f00', fontFamily: 'var(--font-mono)', marginTop: 4 }}
             >
-              Every word directly accesses every other word
+              {t.rnn.every}
             </motion.div>
           )}
         </AnimatePresence>
@@ -866,6 +812,7 @@ function RNNvsTransformerInner() {
 }
 
 function RNNvsTransformerViz() {
+  const t = useT('attention')
   const [key, setKey] = useState(0)
   return (
     <div>
@@ -887,133 +834,20 @@ function RNNvsTransformerViz() {
         onMouseEnter={(e) => e.currentTarget.style.color = 'var(--text-secondary)'}
         onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-dim)'}
       >
-        ↻ replay
+        {t.rnn.replay}
       </button>
     </div>
   )
 }
 
-// ─── QKV Diagram ────────────────────────────────────────────────────────
-function QKVDiagram() {
-  return (
-    <div style={{ margin: '16px 0', overflowX: 'auto' }}>
-      <svg viewBox="0 0 300 180" style={{ width: '100%', maxWidth: 300, display: 'block', margin: '0 auto' }}>
-        {/* Input box */}
-        <rect x={115} y={6} width={70} height={28} rx={6} fill="#141416" stroke="#2a2a30" strokeWidth={1} />
-        <text x={150} y={24} textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize={11} fill="#e8e8ed">Input</text>
-
-        {/* Branching lines to Q, K, V */}
-        <line x1={150} y1={34} x2={50} y2={62} stroke="#6ec0e8" strokeWidth={1.5} />
-        <line x1={150} y1={34} x2={150} y2={62} stroke="#e8956e" strokeWidth={1.5} />
-        <line x1={150} y1={34} x2={250} y2={62} stroke="#f85f00" strokeWidth={1.5} />
-
-        {/* Q box */}
-        <rect x={22} y={62} width={56} height={26} rx={6} fill="#6ec0e822" stroke="#6ec0e8" strokeWidth={1} />
-        <text x={50} y={79} textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize={12} fontWeight={600} fill="#6ec0e8">Q</text>
-
-        {/* K box */}
-        <rect x={122} y={62} width={56} height={26} rx={6} fill="#e8956e22" stroke="#e8956e" strokeWidth={1} />
-        <text x={150} y={79} textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize={12} fontWeight={600} fill="#e8956e">K</text>
-
-        {/* V box */}
-        <rect x={222} y={62} width={56} height={26} rx={6} fill="#f85f0022" stroke="#f85f00" strokeWidth={1} />
-        <text x={250} y={79} textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize={12} fontWeight={600} fill="#f85f00">V</text>
-
-        {/* Q and K converge to dot product box */}
-        <line x1={50} y1={88} x2={110} y2={112} stroke="#6ec0e8" strokeWidth={1.5} />
-        <line x1={150} y1={88} x2={140} y2={112} stroke="#e8956e" strokeWidth={1.5} />
-
-        {/* Dot product box */}
-        <rect x={88} y={108} width={74} height={26} rx={6} fill="#141416" stroke="#2a2a30" strokeWidth={1} />
-        <text x={125} y={125} textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize={10} fill="#e8e8ed">Q·K&#7488;/√d</text>
-
-        {/* Softmax label */}
-        <line x1={125} y1={134} x2={125} y2={148} stroke="#55555f" strokeWidth={1} />
-        <text x={125} y={156} textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize={10} fill="#8a8a96">softmax</text>
-
-        {/* × V = Output */}
-        <line x1={125} y1={159} x2={125} y2={169} stroke="#55555f" strokeWidth={1} />
-        <line x1={250} y1={88} x2={170} y2={172} stroke="#f85f00" strokeWidth={1.5} strokeDasharray="3 2" />
-        <text x={150} y={176} textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize={10} fill="#f85f00">× V = Output</text>
-      </svg>
-    </div>
-  )
-}
 
 // ─── Nudge definitions ─────────────────────────────────────────────────
-const NUDGE_ITEMS = [
-  {
-    key: 'pronoun-resolution',
-    icon: '🔍',
-    label: <>What does <strong>"it"</strong> refer to?</>,
-    insight: (
-      <div style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-        <p style={{ margin: '0 0 12px' }}>
-          In the sentence "The animal didn't cross the street because <strong>it</strong> was too tired,"
-          humans instantly know "it" = the animal. But how does a model figure this out?
-        </p>
-        <p style={{ margin: '0 0 12px' }}>
-          <strong style={{ color: 'var(--brand)' }}>Before attention:</strong> Models like RNNs
-          processed words left-to-right. By the time they reached "it," the information about "animal"
-          had faded — like trying to remember the start of a long sentence.
-        </p>
-        <p style={{ margin: 0 }}>
-          <strong style={{ color: 'var(--brand)' }}>With attention:</strong> The model can look
-          directly back at "animal" when processing "it." No forgetting, no fading. It computes a
-          relevance score between every pair of words simultaneously.
-        </p>
-      </div>
-    ),
-  },
-  {
-    key: 'why-multiple-heads',
-    icon: '🧠',
-    label: <>Why <strong>multiple</strong> attention heads?</>,
-    insight: (
-      <div style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-        <p style={{ margin: '0 0 12px' }}>
-          Language encodes many relationships at once. In "The cat sat on the mat,"
-          you simultaneously understand grammar (cat = subject), position (cat is before sat),
-          and meaning (cats sit on things).
-        </p>
-        <p style={{ margin: '0 0 12px' }}>
-          A single attention pattern can only capture one type of relationship. Multiple heads
-          let the model track all of them in parallel — typically <strong style={{ color: 'var(--brand)' }}>12-96 heads</strong> per
-          layer, each learning a different pattern.
-        </p>
-        <p style={{ margin: 0 }}>
-          This wasn't designed by linguists. The heads <strong>emerge from training</strong> — the model
-          discovers that specialization helps it predict the next word better.
-        </p>
-      </div>
-    ),
-  },
-  {
-    key: 'how-deep',
-    icon: '📚',
-    label: <>How <strong>deep</strong> does it go?</>,
-    insight: (
-      <div style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-        <p style={{ margin: '0 0 12px' }}>
-          A transformer isn't just one attention step — it's the same block repeated many times.
-          Each layer refines the representation:
-        </p>
-        <div style={{ margin: '0 0 12px', paddingLeft: 12, borderLeft: '2px solid var(--border)' }}>
-          <div style={{ marginBottom: 6 }}><strong style={{ color: '#6ec0e8' }}>Early layers</strong> — basic syntax, word boundaries, part-of-speech</div>
-          <div style={{ marginBottom: 6 }}><strong style={{ color: 'var(--brand)' }}>Middle layers</strong> — semantic relationships, coreference, facts</div>
-          <div><strong style={{ color: '#e8956e' }}>Late layers</strong> — task-specific reasoning, output formatting</div>
-        </div>
-        <p style={{ margin: 0 }}>
-          GPT-2 has 12 layers. GPT-3 has 96. More layers = more refined understanding, but also
-          more compute per token. This is why bigger models are slower but smarter.
-        </p>
-      </div>
-    ),
-  },
-]
+// Nudges live in the language files: attention.nudges
 
 // ─── Main page ─────────────────────────────────────────────────────────
 export default function AttentionPage() {
+  const t = useT('attention')
+  const NUDGE_ITEMS = t.nudges
   const [activeNudge, setActiveNudge] = useState(null)
   const [exploredNudges, setExploredNudges] = useState(() => new Set())
 
@@ -1057,8 +891,8 @@ export default function AttentionPage() {
           marginBottom: 16,
           letterSpacing: -0.5,
         }}>
-          How AI{' '}
-          <span style={{ color: 'var(--brand)' }}>pays attention.</span>
+          {t.titleStart}{' '}
+          <span style={{ color: 'var(--brand)' }}>{t.titleAccent}</span>
         </h1>
         <p style={{
           fontSize: 17,
@@ -1068,43 +902,34 @@ export default function AttentionPage() {
           margin: '0 auto',
           lineHeight: 1.6,
         }}>
-          Every word looks at every other word. The model decides what matters.
-          This is the mechanism that made modern AI possible.
+          {t.subtitle}
         </p>
       </motion.div>
 
       {/* Section 1: The Problem */}
       <SectionCard
-        badge="THE PROBLEM"
-        title="Words change meaning based on context"
-        explanation={`"Bank" means something different in "river bank" vs "bank account." Earlier AI models processed words one at a time, left to right — by the time they reached the end of a sentence, they'd already forgotten the beginning. Attention solved this by letting every word look at every other word, all at once.`}
+        {...t.cards[0]}
       >
         <RNNvsTransformerViz />
       </SectionCard>
 
       {/* Section 2: Interactive attention heatmap */}
       <SectionCard
-        badge="SELF-ATTENTION"
-        title="Every word asks: 'Who should I pay attention to?'"
-        explanation="For each word, the model computes a score against every other word in the sentence. High scores mean strong relevance. This happens in parallel for all words simultaneously."
+        {...t.cards[1]}
       >
         <AttentionHeatmap />
       </SectionCard>
 
       {/* Section 3: Multi-head attention */}
       <SectionCard
-        badge="MULTI-HEAD"
-        title="Multiple perspectives at once"
-        explanation="A single attention pattern can only capture one type of relationship. Real transformers run many attention heads in parallel — each one learns to focus on a different pattern."
+        {...t.cards[2]}
       >
         <MultiHeadViz />
       </SectionCard>
 
       {/* Section 4: Transformer stack */}
       <SectionCard
-        badge="THE FULL PICTURE"
-        title="The transformer block"
-        explanation="Attention is just one part. A complete transformer block combines self-attention with feed-forward layers, residual connections, and normalization. Then the whole block repeats."
+        {...t.cards[3]}
       >
         <TransformerStack />
       </SectionCard>
@@ -1159,7 +984,7 @@ export default function AttentionPage() {
           fontFamily: 'var(--font-mono)',
           marginBottom: 12,
         }}>
-          Explore to continue ({exploredNudges.size}/{NUDGE_ITEMS.length})
+          {t.explore(exploredNudges.size, NUDGE_ITEMS.length)}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {NUDGE_ITEMS.map(item => (
@@ -1181,141 +1006,7 @@ export default function AttentionPage() {
       <DepthPanel
         visible={true}
         delay={0.5}
-        sections={[
-          {
-            label: 'The Concept',
-            color: 'var(--brand)',
-            defaultOpen: true,
-            content: (
-              <div style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-                <p style={{ margin: '0 0 16px' }}>
-                  Self-attention computes three vectors for each token: <strong>Query</strong> (what am I looking for?),{' '}
-                  <strong>Key</strong> (what do I contain?), and <strong>Value</strong> (what information do I carry?).
-                </p>
-                <QKVDiagram />
-                <div style={{
-                  padding: '16px',
-                  background: 'var(--bg-deep)',
-                  borderRadius: 10,
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 13,
-                  lineHeight: 1.8,
-                  marginBottom: 16,
-                }}>
-                  <div style={{ color: 'var(--text-dim)', marginBottom: 8 }}>For each word:</div>
-                  <div><span style={{ color: '#6ec0e8' }}>Q</span> = word × W_query    <span style={{ color: 'var(--text-dim)' }}>// "what am I looking for?"</span></div>
-                  <div><span style={{ color: '#e8956e' }}>K</span> = word × W_key      <span style={{ color: 'var(--text-dim)' }}>// "what do I contain?"</span></div>
-                  <div><span style={{ color: '#f85f00' }}>V</span> = word × W_value    <span style={{ color: 'var(--text-dim)' }}>// "what info do I carry?"</span></div>
-                  <div style={{ marginTop: 12, color: 'var(--text-dim)' }}>Attention score:</div>
-                  <div>score = softmax(<span style={{ color: '#6ec0e8' }}>Q</span> · <span style={{ color: '#e8956e' }}>K</span>ᵀ / √d) × <span style={{ color: '#f85f00' }}>V</span></div>
-                </div>
-                <p style={{ margin: 0 }}>
-                  The dot product Q·K measures how relevant each key is to each query. Dividing by √d
-                  (the dimension size) prevents the values from getting too large. Softmax converts
-                  raw scores into a probability distribution. The result is a weighted sum of Values.
-                </p>
-              </div>
-            ),
-          },
-          {
-            label: 'The Code',
-            color: '#6ec0e8',
-            content: (
-              <div style={{
-                padding: '16px',
-                background: 'var(--bg-deep)',
-                borderRadius: 10,
-                fontFamily: 'var(--font-mono)',
-                fontSize: 13,
-                lineHeight: 1.6,
-                overflowX: 'auto',
-              }}>
-                <div style={{ color: 'var(--text-dim)', marginBottom: 12 }}>// Simplified self-attention in Python</div>
-                <pre style={{ margin: 0, color: 'var(--text-primary)', whiteSpace: 'pre-wrap' }}>{`import numpy as np
-
-def self_attention(X, W_q, W_k, W_v):
-    """
-    X:   input embeddings  (seq_len, d_model)
-    W_q: query weights     (d_model, d_k)
-    W_k: key weights       (d_model, d_k)
-    W_v: value weights     (d_model, d_v)
-    """
-    Q = X @ W_q    # queries
-    K = X @ W_k    # keys
-    V = X @ W_v    # values
-
-    d_k = K.shape[-1]
-    scores = Q @ K.T / np.sqrt(d_k)
-    weights = softmax(scores)  # (seq_len, seq_len)
-
-    return weights @ V  # weighted sum of values
-
-def softmax(x):
-    e = np.exp(x - x.max(axis=-1, keepdims=True))
-    return e / e.sum(axis=-1, keepdims=True)`}</pre>
-              </div>
-            ),
-          },
-          {
-            label: 'Challenge',
-            color: '#e8d06e',
-            content: (
-              <div style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-                <p style={{ margin: '0 0 12px' }}>
-                  Self-attention compares every word to every other word. If a sentence has <em>n</em> words,
-                  that's <em>n × n</em> comparisons.
-                </p>
-                <div style={{
-                  padding: '12px 16px',
-                  background: 'var(--bg-deep)',
-                  borderRadius: 10,
-                  border: '1px solid var(--border)',
-                  marginBottom: 12,
-                }}>
-                  <p style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: 13 }}>
-                    A 1,000-token prompt = 1,000,000 attention scores.{' '}
-                    <br />A 100,000-token prompt = 10,000,000,000 scores.
-                  </p>
-                </div>
-                <p style={{ margin: 0 }}>
-                  This O(n²) scaling is why context windows are limited, and why researchers are
-                  working on alternatives like Flash Attention, sparse attention, and linear attention.
-                  Can you think of ways to reduce the number of comparisons without losing important relationships?
-                </p>
-              </div>
-            ),
-          },
-          {
-            label: 'Real World',
-            color: '#e87a96',
-            content: (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, borderLeft: '3px solid #6ec0e8' }}>
-                  <strong style={{ color: '#6ec0e8', fontSize: 14 }}>Machine Translation</strong>
-                  <div style={{ marginTop: 4, fontSize: 13, color: 'var(--text-secondary)' }}>
-                    Attention was originally invented for translation. It lets the model align source and target words
-                    ("le chat" → "the cat") without rigid word-by-word mapping.
-                  </div>
-                </div>
-                <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, borderLeft: '3px solid var(--brand)' }}>
-                  <strong style={{ color: 'var(--brand)', fontSize: 14 }}>Code Completion</strong>
-                  <div style={{ marginTop: 4, fontSize: 13, color: 'var(--text-secondary)' }}>
-                    When Copilot suggests code, attention lets it look back at your function signatures,
-                    variable names, and imports — all at once — to write contextually correct code.
-                  </div>
-                </div>
-                <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.02)', borderRadius: 8, borderLeft: '3px solid #e8956e' }}>
-                  <strong style={{ color: '#e8956e', fontSize: 14 }}>Vision Transformers</strong>
-                  <div style={{ marginTop: 4, fontSize: 13, color: 'var(--text-secondary)' }}>
-                    The same attention mechanism works on images. Split an image into patches, treat each
-                    patch like a "word," and let patches attend to each other. This is how DALL-E and
-                    modern image classifiers work.
-                  </div>
-                </div>
-              </div>
-            ),
-          },
-        ]}
+        sections={t.depthSections}
       />
 
       {/* CTA to Run */}
@@ -1331,8 +1022,7 @@ def softmax(x):
           marginBottom: 20,
           lineHeight: 1.6,
         }}>
-          You've seen how AI reads text, maps meaning, and focuses attention.
-          Now see where all of this actually runs.
+          {t.bridge}
         </p>
         <Link
           to="/run"
@@ -1360,7 +1050,7 @@ def softmax(x):
             e.currentTarget.style.boxShadow = '0 0 20px rgba(248, 95, 0, 0.3)'
           }}
         >
-          See where AI runs
+          {t.ctaNext}
           <span style={{ fontSize: 18 }}>→</span>
         </Link>
       </motion.div>

@@ -2,71 +2,15 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Nudge from './Nudge'
 import confetti from 'canvas-confetti'
+import { useT } from '../i18n'
 
-const EXPERIMENTS = [
-  {
-    key: 'king_woman',
-    icon: '👑',
-    label: <><Accent>King</Accent> − <Accent>Man</Accent> + <Accent>Woman</Accent> = ?</>,
-    a: 'king',
-    b: 'man',
-    c: 'woman',
-    result: 'queen',
-    arithmeticKey: 'king_man_woman',
-    insight: {
-      headline: 'AI learned gender relationships from text alone.',
-      body: <>
-        No one told the model that king and queen are related. By reading billions of sentences,
-        it discovered that the <strong style={{ color: 'var(--text-primary)' }}>vector difference</strong> between
-        "king" and "man" is almost identical to the difference between "queen" and "woman."
-        The model encodes abstract relationships as directions in meaning-space.
-      </>,
-      nextHint: 'Try the next one — AI learned geography without ever seeing a map →',
-    },
-  },
-  {
-    key: 'paris_japan',
-    icon: '🗼',
-    label: <><Accent>Paris</Accent> − <Accent>France</Accent> + <Accent>Japan</Accent> = ?</>,
-    a: 'Paris',
-    b: 'France',
-    c: 'Japan',
-    result: 'Tokyo',
-    arithmeticKey: 'paris_france_japan',
-    insight: {
-      headline: 'AI learned geography without ever seeing a map.',
-      body: <>
-        The direction from "France" to "Paris" encodes the concept of <strong style={{ color: 'var(--text-primary)' }}>"capital city of."</strong>{' '}
-        Apply that same direction starting from "Japan" and you land near "Tokyo."
-        The model built a geometric map of countries and capitals purely from reading text —
-        no atlas, no GPS coordinates, no explicit teaching.
-      </>,
-      nextHint: 'Now try your own equation — discover what other relationships AI has learned →',
-    },
-  },
-  {
-    key: 'custom',
-    icon: '🧪',
-    label: <>Create your own word equation</>,
-    isCustom: true,
-    insight: {
-      headline: 'These relationships emerge automatically from reading billions of sentences.',
-      body: <>
-        Nobody hand-codes these relationships. During training, the model learns to predict the next word
-        in a sentence. To do that well, it <em>must</em> understand that "king" relates to "queen" the
-        way "man" relates to "woman." The geometry of meaning-space is a
-        <strong style={{ color: 'var(--text-primary)' }}> side effect of learning to predict text.</strong>
-      </>,
-      nextHint: null,
-    },
-  },
-]
 
-function Accent({ children }) {
-  return <em style={{ color: 'var(--brand)', fontStyle: 'normal', fontWeight: 500 }}>{children}</em>
-}
 
 export default function WordArithmetic({ embeddingData, onShowArithmetic, onAllExplored }) {
+  // Experiments (labels, explanations) come from the language files: embeddings.experiments
+  const t = useT('embeddings').arithmetic
+  const { explored } = useT('common')
+  const EXPERIMENTS = t.experiments
   const [activeExperiment, setActiveExperiment] = useState(null)
   const [exploredExperiments, setExploredExperiments] = useState(new Set())
   const [customInputs, setCustomInputs] = useState({ a: '', b: '', c: '' })
@@ -166,7 +110,7 @@ export default function WordArithmetic({ embeddingData, onShowArithmetic, onAllE
         result: closest ? { word: closest.word, x: closest.x, y: closest.y } : { word: '?', x: rx, y: ry },
       })
     } else {
-      setCustomResult('(word not in map — try words from the scatter plot)')
+      setCustomResult(t.notInMap)
     }
   }
 
@@ -181,7 +125,7 @@ export default function WordArithmetic({ embeddingData, onShowArithmetic, onAllE
         color: 'var(--text-dim)',
         marginBottom: 4,
       }}>
-        Word Arithmetic
+        {t.title}
       </div>
 
       {EXPERIMENTS.map((exp) => (
@@ -235,16 +179,22 @@ export default function WordArithmetic({ embeddingData, onShowArithmetic, onAllE
                     marginBottom: 12,
                   }}>
                     <WordSelect
+                      placeholder={t.pickWord}
+                      gloss={t.wordGloss}
                       value={customInputs.a}
                       onChange={(v) => setCustomInputs(p => ({ ...p, a: v }))}
                     />
                     <span style={{ color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', fontSize: 18 }}>−</span>
                     <WordSelect
+                      placeholder={t.pickWord}
+                      gloss={t.wordGloss}
                       value={customInputs.b}
                       onChange={(v) => setCustomInputs(p => ({ ...p, b: v }))}
                     />
                     <span style={{ color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', fontSize: 18 }}>+</span>
                     <WordSelect
+                      placeholder={t.pickWord}
+                      gloss={t.wordGloss}
                       value={customInputs.c}
                       onChange={(v) => setCustomInputs(p => ({ ...p, c: v }))}
                     />
@@ -326,8 +276,8 @@ export default function WordArithmetic({ embeddingData, onShowArithmetic, onAllE
           }}
         >
           {exploredExperiments.size === EXPERIMENTS.length
-            ? 'All explored — you now understand meaning-space.'
-            : `${exploredExperiments.size}/${EXPERIMENTS.length} explored`
+            ? t.allExplored
+            : explored(exploredExperiments.size, EXPERIMENTS.length)
           }
         </motion.div>
       )}
@@ -343,13 +293,14 @@ const WORD_OPTIONS = [
   'computer', 'pizza', 'coffee', 'ocean',
 ]
 
-function WordSelect({ value, onChange }) {
+
+function WordSelect({ value, onChange, placeholder, gloss = {} }) {
   return (
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
       style={{
-        width: 100,
+        width: 150,
         padding: '6px 8px',
         background: 'var(--bg-deep)',
         border: '1px solid var(--border)',
@@ -375,9 +326,9 @@ function WordSelect({ value, onChange }) {
         e.target.style.boxShadow = 'none'
       }}
     >
-      <option value="" disabled>pick a word</option>
+      <option value="" disabled>{placeholder}</option>
       {WORD_OPTIONS.map(w => (
-        <option key={w} value={w}>{w}</option>
+        <option key={w} value={w}>{gloss[w] && gloss[w] !== w ? `${w} (${gloss[w]})` : w}</option>
       ))}
     </select>
   )

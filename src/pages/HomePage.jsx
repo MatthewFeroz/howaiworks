@@ -3,52 +3,21 @@ import { motion } from 'framer-motion'
 import Footer from '../components/Footer'
 import DeeperDive from '../components/DeeperDive'
 import HeroTokenDemo from '../components/HeroTokenDemo'
+import { useT } from '../i18n'
 
+// Les titres et descriptions viennent des fichiers de langue (home.lessons / home.locked).
 const LESSONS = [
-  {
-    num: 1,
-    title: 'What is AI',
-    desc: 'See how AI evolved from rules to language',
-    path: '/what-is-ai',
-    completionKey: 'lesson-complete-what-is-ai',
-  },
-  {
-    num: 2,
-    title: 'Tokenize',
-    desc: 'See how AI splits your words into pieces',
-    path: '/tokenize',
-    completionKey: 'lesson-complete-tokenizer',
-  },
-  {
-    num: 3,
-    title: 'Understand',
-    desc: 'Watch AI organize words by meaning',
-    path: '/understand',
-    completionKey: 'lesson-complete-understand',
-  },
-  {
-    num: 4,
-    title: 'Attention',
-    desc: 'See how transformers focus on what matters',
-    path: '/attention',
-    completionKey: 'lesson-complete-attention',
-  },
-  {
-    num: 5,
-    title: 'Run',
-    desc: 'Race cloud vs local inference',
-    path: '/run',
-    completionKey: 'lesson-complete-run',
-  },
+  { num: 1, path: '/what-is-ai', completionKey: 'lesson-complete-what-is-ai' },
+  { num: 2, path: '/tokenize', completionKey: 'lesson-complete-tokenizer' },
+  { num: 3, path: '/understand', completionKey: 'lesson-complete-understand' },
+  { num: 4, path: '/attention', completionKey: 'lesson-complete-attention' },
+  { num: 5, path: '/run', completionKey: 'lesson-complete-run' },
 ]
 
-const LOCKED = [
-  { num: 6, title: 'Fine-tune', desc: 'Train on your own data' },
-  { num: 7, title: 'Evaluate', desc: 'Measure model quality' },
-  { num: 8, title: 'Deploy', desc: 'Ship it to production' },
-]
+const LOCKED = [{ num: 6 }, { num: 7 }, { num: 8 }]
 
 export default function HomePage() {
+  const t = useT('home')
   return (
     <div>
       {/* Hero */}
@@ -66,8 +35,8 @@ export default function HomePage() {
               letterSpacing: -1,
             }}
           >
-            This is how AI{' '}
-            <span style={{ color: 'var(--brand)' }}>works.</span>
+            {t.titleStart}{' '}
+            <span style={{ color: 'var(--brand)' }}>{t.titleAccent}</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 30 }}
@@ -82,8 +51,7 @@ export default function HomePage() {
               lineHeight: 1.6,
             }}
           >
-            Don't read about AI. Experience it. Type, see, and understand
-            what happens inside the machine.
+            {t.subtitle}
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -128,7 +96,8 @@ export default function HomePage() {
         </motion.div>
 
         {/* Active lessons */}
-        {LESSONS.map((lesson, i) => {
+        {LESSONS.map((item, i) => {
+          const lesson = { ...item, ...t.lessons[item.path] }
           const completed = localStorage.getItem(lesson.completionKey) === 'true'
           return (
             <motion.div
@@ -212,7 +181,7 @@ export default function HomePage() {
         })}
 
         {/* Locked lessons */}
-        {LOCKED.map((lesson, i) => (
+        {LOCKED.map((item, i) => ({ ...item, ...t.locked[i] })).map((lesson, i) => (
           <motion.div
             key={lesson.title}
             initial={{ opacity: 0, y: 20 }}
@@ -305,7 +274,7 @@ export default function HomePage() {
             e.currentTarget.style.boxShadow = '0 0 20px rgba(248, 95, 0, 0.3)'
           }}
         >
-          Start learning
+          {t.cta}
           <span style={{ fontSize: 18 }}>→</span>
         </Link>
       </motion.div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useT } from '../i18n'
 
 function IntroBlock({ accent, children }) {
   return (
@@ -61,7 +62,7 @@ function SetupStep({ step, accent, title, children }) {
   )
 }
 
-function SetupSection({ title, accent, connected, children }) {
+function SetupSection({ title, accent, connected, connectedLabel, children }) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -125,7 +126,7 @@ function SetupSection({ title, accent, connected, children }) {
             color: 'var(--text-dim)',
             marginLeft: 4,
           }}>
-            Connected
+            {connectedLabel}
           </span>
         )}
       </button>
@@ -149,65 +150,36 @@ function SetupSection({ title, accent, connected, children }) {
   )
 }
 
-const codeStyle = (accent) => ({
-  fontFamily: 'var(--font-mono)',
-  fontSize: 12,
-  background: `${accent}18`,
-  padding: '1px 5px',
-  borderRadius: 4,
-})
 
 const localAccent = 'var(--brand)'
 
-function LocalSteps() {
-  const code = codeStyle('rgba(248, 95, 0,0.3)')
+function LocalSteps({ intro, steps }) {
   return (
     <>
       <IntroBlock accent="#f85f00">
-        Ollama runs AI models directly on your machine — no internet, no API key, no data leaving your computer. The model we use here is Qwen 2.5 with 500 million parameters, small enough to fit in ~1GB of RAM. It won't match cloud quality (500M vs 70B parameters), but inference starts instantly and your prompts stay private. That's the trade-off this page lets you feel.
+        {intro}
       </IntroBlock>
 
-      <SetupStep step={1} accent={localAccent} title="Install Ollama">
-        Download from{' '}
-        <a href="https://ollama.com" target="_blank" rel="noopener noreferrer"
-          style={{ color: 'var(--brand)', textDecoration: 'underline' }}>
-          ollama.com
-        </a>. It's a runtime that manages AI models on your machine — download, load, and serve them through a local API, similar to how Docker manages containers.
-      </SetupStep>
-
-      <SetupStep step={2} accent={localAccent} title="Pull a model">
-        Run <code style={code}>ollama pull qwen2.5:0.5b</code>. This downloads the model weights (~400MB) — the learned parameters that encode everything the model knows. "Pulling" is like pulling a Docker image: download once, run many times.
-      </SetupStep>
-
-      <SetupStep step={3} accent={localAccent} title="Verify it works">
-        Run <code style={code}>ollama run qwen2.5:0.5b</code> and type a question. If it responds, the model is loaded. Press Ctrl+D to exit.
-      </SetupStep>
-
-      <SetupStep step={4} accent={localAccent} title="Install the Python backend">
-        Run <code style={code}>pip install fastapi uvicorn httpx tiktoken</code>. This installs the server that bridges Ollama's local API to this website's frontend.
-      </SetupStep>
-
-      <SetupStep step={5} accent={localAccent} title="Start the server">
-        Run <code style={code}>uvicorn main:app --port 8000</code>. This launches the FastAPI backend at localhost:8000. The frontend's dev server proxies <code style={code}>/api</code> requests there.
-      </SetupStep>
-
-      <SetupStep step={6} accent={localAccent} title="Refresh this page">
-        The "Simulated" badge disappears from the Local column. You're running real inference on your own hardware.
-      </SetupStep>
+      {steps.map((st, i) => (
+        <SetupStep key={i} step={i + 1} accent={localAccent} title={st.title}>
+          {st.body}
+        </SetupStep>
+      ))}
     </>
   )
 }
 
 export default function SetupGuide({ localConnected, webllm, localInferenceMode }) {
+  const t = useT('run').setup
   const localActive = localConnected || localInferenceMode === 'webllm'
 
   if (localActive) return null
 
   const localTitle = localActive
-    ? 'Local — WebLLM Active (Ollama recommended)'
+    ? t.titleWebllmActive
     : webllm?.status === 'loading'
-      ? 'Connect Local — Loading in browser...'
-      : 'Connect Local — Ollama'
+      ? t.titleLoading
+      : t.titleOllama
 
   return (
     <AnimatePresence>
@@ -248,7 +220,7 @@ export default function SetupGuide({ localConnected, webllm, localInferenceMode 
                 textTransform: 'uppercase',
                 color: '#e8d06e',
               }}>
-                Setup Guide
+                {t.heading}
               </span>
             </div>
             <p style={{
@@ -257,9 +229,7 @@ export default function SetupGuide({ localConnected, webllm, localInferenceMode 
               lineHeight: 1.5,
               margin: 0,
             }}>
-              The race below is simulated to show typical timing — the cloud lane
-              replays data-center behavior (slower first token, faster streaming).
-              Set up Ollama or WebGPU to run the local side for real.
+              {t.description}
             </p>
           </div>
 
@@ -269,8 +239,9 @@ export default function SetupGuide({ localConnected, webllm, localInferenceMode 
               title={localTitle}
               accent={localAccent}
               connected={localActive}
+              connectedLabel={t.connected}
             >
-              <LocalSteps />
+              <LocalSteps intro={t.intro} steps={t.steps} />
             </SetupSection>
           </div>
         </div>
