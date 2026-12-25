@@ -96,8 +96,21 @@ export default function EmbeddingsPage() {
     })))
   }, [selectedWord])
 
+  const handleMapWordClick = useCallback((word) => {
+    if (isAutoTyping) {
+      setIsAutoTyping(false)
+      setWordInput('')
+      if (selectedWord === word) return
+    }
+    handleWordClick(word)
+  }, [isAutoTyping, selectedWord, handleWordClick])
+
   // Handle word arithmetic visualization
   const handleShowArithmetic = useCallback((data) => {
+    if (isAutoTyping) {
+      setIsAutoTyping(false)
+      setWordInput('')
+    }
     setArithmeticDisplay(data)
     setSelectedWord(null)
 
@@ -114,7 +127,7 @@ export default function EmbeddingsPage() {
         setLiveWord(null)
       }, 5000)
     }
-  }, [])
+  }, [isAutoTyping])
 
   // Handle live word embedding (when Ollama available)
   const handleEmbedWord = useCallback(async () => {
@@ -186,10 +199,10 @@ export default function EmbeddingsPage() {
     const word = wordInput.trim().toLowerCase()
     const match = embeddingData.words.find(w => w.word.toLowerCase() === word)
     if (match) {
-      handleWordClick(match.word)
+      if (selectedWord !== match.word) handleWordClick(match.word)
       setWordInput('')
     }
-  }, [wordInput, handleWordClick])
+  }, [wordInput, selectedWord, handleWordClick])
 
   const handleInputSubmit = (e) => {
     e.preventDefault()
@@ -242,7 +255,7 @@ export default function EmbeddingsPage() {
       >
         <MeaningMap
           words={embeddingData.words}
-          onWordClick={handleWordClick}
+          onWordClick={handleMapWordClick}
           selectedWord={selectedWord}
           neighborLines={neighborLines}
           liveWord={liveWord}
