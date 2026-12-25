@@ -318,7 +318,9 @@ function CopyableCommand({ command }) {
     })
   }
   return (
-    <div
+    <button
+      type="button"
+      aria-label={copied ? `Copied ${command}` : `Copy ${command}`}
       onClick={handleCopy}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -327,6 +329,7 @@ function CopyableCommand({ command }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
+        width: '100%',
         padding: '8px 12px',
         background: 'var(--bg-deep)',
         border: `1px solid ${hovered ? 'var(--text-dim)' : 'var(--border)'}`,
@@ -367,7 +370,7 @@ function CopyableCommand({ command }) {
           Copied!
         </span>
       )}
-    </div>
+    </button>
   )
 }
 

@@ -67,6 +67,10 @@ body::before {
 ::-webkit-scrollbar-track { background: var(--bg-deep); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
+/* ── FOCUS ── */
+.layer-button:focus { outline: none; }
+.layer-button:focus-visible > rect:first-of-type { stroke: var(--text-primary); stroke-width: 2.5; }
+
 /* ── ANIMATIONS ── */
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; }

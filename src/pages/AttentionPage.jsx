@@ -531,7 +531,21 @@ function TransformerStack() {
             const y = layerY(i)
             const isActive = activeLayer === i
             return (
-              <g key={i} onClick={() => setActiveLayer(isActive ? null : i)} style={{ cursor: 'pointer' }}>
+              <g
+                key={i}
+                className="layer-button"
+                role="button"
+                tabIndex={0}
+                aria-label={layer.name}
+                aria-expanded={isActive}
+                onClick={() => setActiveLayer(isActive ? null : i)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return
+                  e.preventDefault()
+                  if (!e.repeat) setActiveLayer(isActive ? null : i)
+                }}
+                style={{ cursor: 'pointer' }}
+              >
                 {/* Block background */}
                 <motion.rect
                   x={leftPad}
