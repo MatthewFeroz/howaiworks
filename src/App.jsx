@@ -8,6 +8,7 @@ import AttentionPage from './pages/AttentionPage'
 import AboutPage from './pages/AboutPage'
 import ResourcesPage from './pages/ResourcesPage'
 import WhatIsAIPage from './pages/WhatIsAIPage'
+import NotFoundPage from './pages/NotFoundPage'
 import Navbar from './components/Navbar'
 import { useWebLLM } from './hooks/useWebLLM'
 
@@ -30,6 +31,7 @@ export default function App() {
               <Route path="/run" element={<CloudVsLocalPage webllm={webllm} />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/resources" element={<ResourcesPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </div>
         </AnimatePresence>
