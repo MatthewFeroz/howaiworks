@@ -371,6 +371,11 @@ function CopyableCommand({ command }) {
   )
 }
 
+const WEBGPU_NOTES = {
+  unsupported: "The in-browser model needs WebGPU, and this browser can't use it on this device. The local side of the race stays simulated. To run it for real, use Ollama or a current version of Chrome or Edge on a computer.",
+  error: "The in-browser model couldn't load, so the local side of the race stays simulated. Check your connection and try again, or use Ollama.",
+}
+
 function OllamaLocalCard({ connected, webllm }) {
 
   return (
@@ -492,7 +497,7 @@ function OllamaLocalCard({ connected, webllm }) {
                 Get Ollama
                 <span style={{ fontSize: 12 }}>↗</span>
               </a>
-              {webllm && (
+              {webllm && webllm.status !== 'unsupported' && (
                 <button
                   onClick={() => { if (!webllm.isReady && webllm.load) webllm.load() }}
                   disabled={webllm.isReady || webllm.status === 'loading'}
@@ -519,6 +524,19 @@ function OllamaLocalCard({ connected, webllm }) {
                     ? 'Loading WebGPU model...'
                     : "Can't install? Try WebGPU"}
                 </button>
+              )}
+            </div>
+
+            <div role="status">
+              {WEBGPU_NOTES[webllm?.status] && (
+                <p style={{
+                  margin: '12px 0 0',
+                  fontSize: 13,
+                  lineHeight: 1.6,
+                  color: 'var(--text-secondary)',
+                }}>
+                  {WEBGPU_NOTES[webllm.status]}
+                </p>
               )}
             </div>
           </div>
