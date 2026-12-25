@@ -1,4 +1,5 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import HomePage from './pages/HomePage'
 import TokenizerPage from './pages/TokenizerPage'
@@ -13,7 +14,12 @@ import { useWebLLM } from './hooks/useWebLLM'
 
 export default function App() {
   const location = useLocation()
+  const navigationType = useNavigationType()
   const webllm = useWebLLM({ autoLoad: location.pathname === '/run' })
+
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0)
+  }, [location.key, navigationType])
 
   return (
     <>
