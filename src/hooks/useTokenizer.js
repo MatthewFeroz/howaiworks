@@ -52,24 +52,29 @@ export function useTokenizer() {
     if (!encoder) return []
 
     // Get token IDs — synchronous, no async overhead
-    const ids = encoder.encode(text)
+    const ids = encoder.encode(text, [], [])
 
-    // Decode each token individually to get the text for each one
-    const result = []
+    let pending = []
+    let offset = 0
+    const result = ids.map((id, index) => {
+      pending.push(id)
+      let decoded = encoder.decode(pending)
+      if (index === ids.length - 1) decoded = text.slice(offset)
+      else if (!text.startsWith(decoded, offset)) decoded = ''
 
-    for (let i = 0; i < ids.length; i++) {
-      const id = ids[i]
-      // Decode single token to get its text representation
-      const decoded = encoder.decode([id])
+      if (decoded) {
+        pending = []
+        offset += decoded.length
+      }
 
-      result.push({
+      return {
         id,
         text: decoded,
         // Display version: show space indicator for leading spaces
         display: decoded.startsWith(' ') ? '⎵' + decoded.slice(1) : decoded,
-        index: i,
-      })
-    }
+        index,
+      }
+    })
 
     setTokens(result)
     return result
@@ -77,14 +82,8 @@ export function useTokenizer() {
 
   const decode = useCallback((ids) => {
     const encoder = encoderRef.current
-    if (!encoder || !ids.length) return { text: '', tokens: [] }
-    const tokenObjs = ids.map((id, i) => {
-      try {
-        const decoded = encoder.decode([id])
-        return { id, text: decoded, display: decoded.startsWith(' ') ? '⎵' + decoded.slice(1) : decoded, index: i }
-      } catch { return { id, text: '�', display: '�', index: i } }
-    })
-    return { text: tokenObjs.map(t => t.text).join(''), tokens: tokenObjs }
+    if (!encoder || !ids.length) return { text: '' }
+    return { text: encoder.decode(ids) }
   }, [])
 
   return {
