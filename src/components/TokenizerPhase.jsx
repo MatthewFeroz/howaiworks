@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import Nudge from './Nudge'
@@ -25,6 +25,9 @@ const TOKEN_COLORS = [
   '#a8d86e', '#6ec0e8', '#e8956e', '#c58ee8', '#e8d06e', '#6ee8cc',
   '#e87a96', '#94a0e8', '#e8a0d6', '#b0d87a', '#e8a07a', '#7ac0e8',
 ]
+
+const TOOLTIP_WIDTH = 260
+const SCREEN_MARGIN = 12
 
 export default function TokenizerPhase({
   inputText,
@@ -984,8 +987,19 @@ function Accent({ children }) {
 }
 
 function StatItem({ children, active, onEnter, tooltip }) {
+  const itemRef = useRef(null)
+  const [tooltipLeft, setTooltipLeft] = useState(0)
+
+  useLayoutEffect(() => {
+    if (!active) return
+    const { left, width } = itemRef.current.getBoundingClientRect()
+    const maxLeft = document.documentElement.clientWidth - TOOLTIP_WIDTH - SCREEN_MARGIN
+    setTooltipLeft(Math.min(width / 2, maxLeft - left))
+  })
+
   return (
     <span
+      ref={itemRef}
       onMouseEnter={onEnter}
       style={{
         cursor: 'default',
@@ -1007,9 +1021,8 @@ function StatItem({ children, active, onEnter, tooltip }) {
             style={{
               position: 'absolute',
               top: 'calc(100% + 10px)',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: 260,
+              left: tooltipLeft,
+              width: TOOLTIP_WIDTH,
               padding: '10px 14px',
               background: 'var(--bg-elevated)',
               border: '1px solid var(--border)',
