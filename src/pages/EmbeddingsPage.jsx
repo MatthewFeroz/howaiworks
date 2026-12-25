@@ -15,6 +15,7 @@ export default function EmbeddingsPage() {
   const [neighborLines, setNeighborLines] = useState([])
   const [liveWord, setLiveWord] = useState(null)
   const [wordInput, setWordInput] = useState('')
+  const [missingWord, setMissingWord] = useState('')
   const [ollamaAvailable, setOllamaAvailable] = useState(false)
   const [allExperimentsExplored, setAllExperimentsExplored] = useState(false)
   const [arithmeticDisplay, setArithmeticDisplay] = useState(null)
@@ -199,6 +200,9 @@ export default function EmbeddingsPage() {
     if (ollamaAvailable) {
       handleEmbedWord()
     } else {
+      const word = wordInput.trim()
+      const isOnMap = embeddingData.words.some(w => w.word.toLowerCase() === word.toLowerCase())
+      setMissingWord(isOnMap ? '' : word)
       handleFallbackWord()
     }
   }
@@ -269,6 +273,7 @@ export default function EmbeddingsPage() {
                 setNeighborLines([])
               }
               setWordInput(e.target.value)
+              setMissingWord('')
             }}
             placeholder="Type or click a word from the map to highlight it..."
             style={{
@@ -324,6 +329,19 @@ export default function EmbeddingsPage() {
             Find
           </button>
         </form>
+        <div role="status">
+          {missingWord && (
+            <p style={{
+              margin: '10px 0 0',
+              fontSize: 14,
+              lineHeight: 1.6,
+              color: 'var(--text-secondary)',
+              overflowWrap: 'anywhere',
+            }}>
+              “{missingWord}” isn't one of the {embeddingData.words.length} words on this map. Try dog, pizza or Tokyo.
+            </p>
+          )}
+        </div>
       </motion.div>
 
       {/* What is an embedding / vector explainer card */}
