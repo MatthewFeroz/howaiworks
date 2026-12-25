@@ -13,7 +13,8 @@ export function useWebLLM({ autoLoad = true } = {}) {
     loadingRef.current = true
 
     // Check WebGPU support
-    if (!navigator.gpu) {
+    const adapter = await navigator.gpu?.requestAdapter().catch(() => null)
+    if (!adapter) {
       setStatus('unsupported')
       loadingRef.current = false
       return
